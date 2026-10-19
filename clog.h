@@ -8,6 +8,12 @@
 #include <stdlib.h>
 #include <time.h>
 
+#ifndef CLOG_PRIORITY_NONE
+  #define CLOG_PRIORITY_NONE 0
+#else
+  #error CLOG_PRIORITY_NONE is already defined
+#endif
+
 #ifndef CLOG_PRIORITY_DEBUG
   #define CLOG_PRIORITY_DEBUG 4
 #endif
@@ -60,7 +66,7 @@ CLOG__DEF void clogf(clogger logger, FILE * stream, const char * format, ...) {
 }
 
 CLOG__DEF void clogp(clogger logger, uint8_t priority, const char * format,
-                    ...) {
+                     ...) {
   if (!logger || !format)
     return;
   va_list args;
@@ -70,7 +76,7 @@ CLOG__DEF void clogp(clogger logger, uint8_t priority, const char * format,
 }
 
 CLOG__DEF void clogfp(clogger logger, FILE * stream, uint8_t priority,
-                     const char * format, ...) {
+                      const char * format, ...) {
   if (!logger || !stream || !format)
     return;
   va_list args;
@@ -80,8 +86,8 @@ CLOG__DEF void clogfp(clogger logger, FILE * stream, uint8_t priority,
 }
 
 CLOG__DEF void clog__boilerplate(FILE * stream, const char * format,
-                                  const char * bts, const char * ats,
-                                  va_list args) {
+                                 const char * bts, const char * ats,
+                                 va_list args) {
   time_t t = time(NULL);
   struct tm * tm = localtime(&t);
   char timestamp[20];
@@ -92,8 +98,8 @@ CLOG__DEF void clog__boilerplate(FILE * stream, const char * format,
   fputc('\n', stream);
 }
 
-CLOG__DEF void clog_debug(FILE * stream, uint8_t priority,
-                            const char * format, va_list args) {
+CLOG__DEF void clog_debug(FILE * stream, uint8_t priority, const char * format,
+                          va_list args) {
   if (priority < CLOG_PRIORITY_DEBUG)
     return;
 
@@ -103,8 +109,8 @@ CLOG__DEF void clog_debug(FILE * stream, uint8_t priority,
     clog__boilerplate(stream, format, "[DEBUG ", "]", args);
 }
 
-CLOG__DEF void clog_info(FILE * stream, uint8_t priority,
-                           const char * format, va_list args) {
+CLOG__DEF void clog_info(FILE * stream, uint8_t priority, const char * format,
+                         va_list args) {
   if (priority < CLOG_PRIORITY_INFO)
     return;
 
@@ -114,8 +120,8 @@ CLOG__DEF void clog_info(FILE * stream, uint8_t priority,
     clog__boilerplate(stream, format, "[\x1b[34mINFO\x1b[0m ", "]", args);
 }
 
-CLOG__DEF void clog_warn(FILE * stream, uint8_t priority,
-                           const char * format, va_list args) {
+CLOG__DEF void clog_warn(FILE * stream, uint8_t priority, const char * format,
+                         va_list args) {
   if (priority < CLOG_PRIORITY_WARN)
     return;
 
@@ -125,8 +131,8 @@ CLOG__DEF void clog_warn(FILE * stream, uint8_t priority,
     clog__boilerplate(stream, format, "[\x1b[33mWARN\x1b[0m ", "]", args);
 }
 
-CLOG__DEF void clog_error(FILE * stream, uint8_t priority,
-                            const char * format, va_list args) {
+CLOG__DEF void clog_error(FILE * stream, uint8_t priority, const char * format,
+                          va_list args) {
   if (priority < CLOG_PRIORITY_ERROR)
     return;
 
