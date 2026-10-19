@@ -1,0 +1,17 @@
+[
+  {
+    "file": "test.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-std=c99",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "test.c",
+      "-o",
+      "test"
+    ],
+    "directory": "/home/paralepsy/Projects/clog",
+    "output": "test"
+  }
+]
