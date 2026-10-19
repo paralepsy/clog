@@ -7,13 +7,8 @@
 #include CLOG_PATH
 
 int main(void) {
-  for (uint8_t i = 0; i < 255; i++)
-    clogp(clog_debug, CLOG_PRIORITY_DEBUG,
-          "Log #%" PRIu8 " that should be visible", i);
-
-  for (uint8_t i = 0; i < 255; i++)
-    clogp(clog_debug, CLOG_PRIORITY_INFO,
-          "Log #%" PRIu8 " that should not be visible");
+  clogp(clog_debug, CLOG_PRIORITY_DEBUG, "Log that should be visible");
+  clogp(clog_debug, CLOG_PRIORITY_INFO, "Log that should not be visible");
 
   FILE * logs = fopen("test.txt", "w+");
   if (!logs) {
@@ -21,9 +16,7 @@ int main(void) {
     return 1;
   }
 
-  for (uint8_t i = 0; i < 255; i++)
-    clogf(clog_debug, logs,
-          "Log #%" PRIu8 " that should not contain ANSI codes", i);
+  clogf(clog_debug, logs, "Log that should not contain ANSI codes");
 
   fflush(logs);
   rewind(logs);

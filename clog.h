@@ -86,14 +86,13 @@ CLOG__DEF void clogfp(clogger logger, FILE * stream, uint8_t priority,
 }
 
 CLOG__DEF void clog__boilerplate(FILE * stream, const char * format,
-                                 const char * bts, const char * ats,
-                                 va_list args) {
+                                 const char * header, va_list args) {
   time_t t = time(NULL);
   struct tm * tm = localtime(&t);
   char timestamp[20];
   strftime(timestamp, sizeof(timestamp), "%F %T", tm);
 
-  fprintf(stream, "%s%s%s ", bts, timestamp, ats);
+  fprintf(stream, header, timestamp);
   vfprintf(stream, format, args);
   fputc('\n', stream);
 }
@@ -104,9 +103,10 @@ CLOG__DEF void clog_debug(FILE * stream, uint8_t priority, const char * format,
     return;
 
   if (getenv("NO_COLOR") || (stream != stderr && stream != stdout))
-    clog__boilerplate(stream, format, "[DEBUG ", "]", args);
+    clog__boilerplate(stream, format, "[debug %s] ", args);
   else
-    clog__boilerplate(stream, format, "[\x1b[32mDEBUG\x1b[0m ", "]", args);
+    clog__boilerplate(stream, format,
+                      "\x1b[90m[\x1b[32mdebug\x1b[90m %s]\x1b[0m ", args);
 }
 
 CLOG__DEF void clog_info(FILE * stream, uint8_t priority, const char * format,
@@ -115,9 +115,10 @@ CLOG__DEF void clog_info(FILE * stream, uint8_t priority, const char * format,
     return;
 
   if (getenv("NO_COLOR") || (stream != stderr && stream != stdout))
-    clog__boilerplate(stream, format, "[INFO ", "]", args);
+    clog__boilerplate(stream, format, "[info %s] ", args);
   else
-    clog__boilerplate(stream, format, "[\x1b[34mINFO\x1b[0m ", "]", args);
+    clog__boilerplate(stream, format,
+                      "\x1b[90m[\x1b[34minfo\x1b[90m %s]\x1b[0m ", args);
 }
 
 CLOG__DEF void clog_warn(FILE * stream, uint8_t priority, const char * format,
@@ -126,9 +127,10 @@ CLOG__DEF void clog_warn(FILE * stream, uint8_t priority, const char * format,
     return;
 
   if (getenv("NO_COLOR") || (stream != stderr && stream != stdout))
-    clog__boilerplate(stream, format, "[WARN ", "]", args);
+    clog__boilerplate(stream, format, "[warn %s] ", args);
   else
-    clog__boilerplate(stream, format, "[\x1b[33mWARN\x1b[0m ", "]", args);
+    clog__boilerplate(stream, format,
+                      "\x1b[90m[\x1b[33mwarn\x1b[90m %s]\x1b[0m ", args);
 }
 
 CLOG__DEF void clog_error(FILE * stream, uint8_t priority, const char * format,
@@ -137,9 +139,10 @@ CLOG__DEF void clog_error(FILE * stream, uint8_t priority, const char * format,
     return;
 
   if (getenv("NO_COLOR") || (stream != stderr && stream != stdout))
-    clog__boilerplate(stream, format, "[ERROR ", "]", args);
+    clog__boilerplate(stream, format, "[error %s] ", args);
   else
-    clog__boilerplate(stream, format, "[\x1b[31mERROR\x1b[0m ", "]", args);
+    clog__boilerplate(stream, format,
+                      "\x1b[90m[\x1b[31merror\x1b[90m %s]\x1b[0m ", args);
 }
 
 #endif
