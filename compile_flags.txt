@@ -1,0 +1,4 @@
+-Wpedantic
+-Wextra
+-Wall
+-std=c99
