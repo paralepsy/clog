@@ -7,19 +7,33 @@
 #include CLOG_PATH
 
 int main(void) {
-  uint8_t priority = CLOG_PRIORITY_INFO;
-  clogp(clog_debug, priority, "This should not be visible");
-  clogp(clog_info, priority, "This should be visible");
+  for (uint8_t i = 0; i < 255; i++)
+    clogp(clog_debug, CLOG_PRIORITY_DEBUG,
+          "Log #%" PRIu8 " that should be visible", i);
 
-  FILE * logs = fopen("test.txt", "w");
+  for (uint8_t i = 0; i < 255; i++)
+    clogp(clog_debug, CLOG_PRIORITY_INFO,
+          "Log #%" PRIu8 " that should not be visible");
+
+  FILE * logs = fopen("test.txt", "w+");
   if (!logs) {
-    clog(clog_error, "Failed to open test.txt in \"w\" mode");
+    clog(clog_error, "Failed to open test.txt in \"w+\" mode");
     return 1;
   }
 
   for (uint8_t i = 0; i < 255; i++)
-    clogf(clog_warn, logs, "Log #%" PRIu8 " that should not contain ANSI codes",
-          i);
+    clogf(clog_debug, logs,
+          "Log #%" PRIu8 " that should not contain ANSI codes", i);
+
+  fflush(logs);
+  rewind(logs);
+
+  for (int c = 0; c != EOF; c = fgetc(logs))
+    if (c == '\x1b') {
+      clog(clog_error, "Logs written to a file which was not stdout or stderr "
+                       "contain ANSI codes");
+      return 1;
+    }
 
   return 0;
 }

@@ -104,9 +104,9 @@ CLOG__DEF void clog_debug(FILE * stream, uint8_t priority, const char * format,
     return;
 
   if (getenv("NO_COLOR") || (stream != stderr && stream != stdout))
-    clog__boilerplate(stream, format, "[\x1b[32mDEBUG\x1b[0m ", "]", args);
-  else
     clog__boilerplate(stream, format, "[DEBUG ", "]", args);
+  else
+    clog__boilerplate(stream, format, "[\x1b[32mDEBUG\x1b[0m ", "]", args);
 }
 
 CLOG__DEF void clog_info(FILE * stream, uint8_t priority, const char * format,
