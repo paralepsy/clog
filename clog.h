@@ -47,37 +47,9 @@
 typedef void(clogger)(FILE * stream, uint8_t priority, const char * format,
                       va_list args);
 
-CLOG__DEF void clog(clogger logger, const char * format, ...) {
-  if (!logger || !format)
-    return;
-  va_list args;
-  va_start(args, format);
-  logger(CLOG_STREAM, CLOG_PRIORITY, format, args);
-  va_end(args);
-}
-
-CLOG__DEF void clogf(clogger logger, FILE * stream, const char * format, ...) {
-  if (!logger || !stream || !format)
-    return;
-  va_list args;
-  va_start(args, format);
-  logger(stream, CLOG_PRIORITY, format, args);
-  va_end(args);
-}
-
-CLOG__DEF void clogp(clogger logger, uint8_t priority, const char * format,
-                     ...) {
-  if (!logger || !format)
-    return;
-  va_list args;
-  va_start(args, format);
-  logger(CLOG_STREAM, priority, format, args);
-  va_end(args);
-}
-
-CLOG__DEF void clogfp(clogger logger, FILE * stream, uint8_t priority,
-                      const char * format, ...) {
-  if (!logger || !stream || !format)
+CLOG__DEF void clog__base(clogger logger, FILE * stream, uint8_t priority,
+                          const char * format, ...) {
+  if (priority == CLOG_PRIORITY_NONE || !logger || !stream || !format)
     return;
   va_list args;
   va_start(args, format);
@@ -85,64 +57,55 @@ CLOG__DEF void clogfp(clogger logger, FILE * stream, uint8_t priority,
   va_end(args);
 }
 
-CLOG__DEF void clog__boilerplate(FILE * stream, const char * format,
-                                 const char * header, va_list args) {
-  time_t t = time(NULL);
-  struct tm * tm = localtime(&t);
-  char timestamp[20];
-  strftime(timestamp, sizeof(timestamp), "%F %T", tm);
+#define clog(logger, format, ...)                                              \
+  clog__base(logger, CLOG_STREAM, CLOG_PRIORITY, format, ##__VA_ARGS__)
 
-  fprintf(stream, header, timestamp);
+#define clogp(logger, priority, format, ...)                                   \
+  clog__base(logger, CLOG_STREAM, priority, format, ##__VA_ARGS__)
+
+#define clogf(logger, stream, format, ...)                                     \
+  clog__base(logger, stream, CLOG_PRIORITY, format, ##__VA_ARGS__)
+
+#define clogfp(logger, stream, priority, format, ...)                          \
+  clog__base(logger, stream, priority, format, ##__VA_ARGS__)
+
+CLOG__DEF void clog__baselogger(FILE * stream, uint8_t priority, uint8_t myprio,
+                                const char * format, const char * ansi,
+                                const char * level, va_list args) {
+  if (priority < myprio)
+    return;
+
+  if (getenv("NO_COLOR") || (stream != stdout && stream != stderr))
+    fprintf(stream, "[%s] ", level);
+  else
+    fprintf(stream, "\x1b[90m[%s%s\x1b[90m]\x1b[0m ", ansi, level);
+
   vfprintf(stream, format, args);
   fputc('\n', stream);
 }
 
 CLOG__DEF void clog_debug(FILE * stream, uint8_t priority, const char * format,
                           va_list args) {
-  if (priority < CLOG_PRIORITY_DEBUG)
-    return;
-
-  if (getenv("NO_COLOR") || (stream != stderr && stream != stdout))
-    clog__boilerplate(stream, format, "[debug %s] ", args);
-  else
-    clog__boilerplate(stream, format,
-                      "\x1b[90m[\x1b[32mdebug\x1b[90m %s]\x1b[0m ", args);
+  clog__baselogger(stream, priority, CLOG_PRIORITY_DEBUG, format, "\x1b[32m",
+                   "debug", args);
 }
 
 CLOG__DEF void clog_info(FILE * stream, uint8_t priority, const char * format,
                          va_list args) {
-  if (priority < CLOG_PRIORITY_INFO)
-    return;
-
-  if (getenv("NO_COLOR") || (stream != stderr && stream != stdout))
-    clog__boilerplate(stream, format, "[info %s] ", args);
-  else
-    clog__boilerplate(stream, format,
-                      "\x1b[90m[\x1b[34minfo\x1b[90m %s]\x1b[0m ", args);
+  clog__baselogger(stream, priority, CLOG_PRIORITY_INFO, format, "\x1b[34m",
+                   "info ", args);
 }
 
 CLOG__DEF void clog_warn(FILE * stream, uint8_t priority, const char * format,
                          va_list args) {
-  if (priority < CLOG_PRIORITY_WARN)
-    return;
-
-  if (getenv("NO_COLOR") || (stream != stderr && stream != stdout))
-    clog__boilerplate(stream, format, "[warn %s] ", args);
-  else
-    clog__boilerplate(stream, format,
-                      "\x1b[90m[\x1b[33mwarn\x1b[90m %s]\x1b[0m ", args);
+  clog__baselogger(stream, priority, CLOG_PRIORITY_WARN, format, "\x1b[33m",
+                   "warn ", args);
 }
 
 CLOG__DEF void clog_error(FILE * stream, uint8_t priority, const char * format,
                           va_list args) {
-  if (priority < CLOG_PRIORITY_ERROR)
-    return;
-
-  if (getenv("NO_COLOR") || (stream != stderr && stream != stdout))
-    clog__boilerplate(stream, format, "[error %s] ", args);
-  else
-    clog__boilerplate(stream, format,
-                      "\x1b[90m[\x1b[31merror\x1b[90m %s]\x1b[0m ", args);
+  clog__baselogger(stream, priority, CLOG_PRIORITY_ERROR, format, "\x1b[31m",
+                   "error", args);
 }
 
 #endif

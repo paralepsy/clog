@@ -1,3 +1,3 @@
-compile_commands.json
-test
-test.txt
+/compile_flags.txt
+/test.txt
+/test

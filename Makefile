@@ -1,9 +1,9 @@
-CFLAGS = -std=c99 -Wall -Wextra -Wpedantic
+CFLAGS = -std=c99 -Wall -Wextra -Wpedantic -Wno-gnu-zero-variadic-macro-arguments
 SRC = $(wildcard *.c *.h)
 
 all: format test
 
-test: test.c
+test: $(SRC)
 	clang $(CFLAGS) test.c -o test
 
 format:

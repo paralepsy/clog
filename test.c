@@ -8,7 +8,7 @@
 
 int main(void) {
   clogp(clog_debug, CLOG_PRIORITY_DEBUG, "Log that should be visible");
-  clogp(clog_debug, CLOG_PRIORITY_INFO, "Log that should not be visible");
+  clogp(clog_error, CLOG_PRIORITY_NONE, "Log that should not be visible");
 
   FILE * logs = fopen("test.txt", "w+");
   if (!logs) {
