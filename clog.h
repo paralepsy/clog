@@ -6,7 +6,6 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 
 #ifndef CLOG_PRIORITY_NONE
   #define CLOG_PRIORITY_NONE 0
