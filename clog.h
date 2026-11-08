@@ -40,7 +40,13 @@
 #ifndef CLOG__DEF
   #define CLOG__DEF static inline
 #else
-  #error CLOG__DEF is already defined
+  #error CLOG__DEF is predefined
+#endif
+
+#ifndef CLOG_VERSION
+  #define CLOG_VERSION "1.0.0"
+#else
+  #error CLOG_VERSION is predefined
 #endif
 
 typedef void(clogger)(FILE * stream, uint8_t priority, const char * format,
@@ -70,14 +76,16 @@ CLOG__DEF void clog__base(clogger logger, FILE * stream, uint8_t priority,
 
 CLOG__DEF void clog__baselogger(FILE * stream, uint8_t priority, uint8_t myprio,
                                 const char * format, const char * ansi,
-                                const char * level, va_list args) {
+                                const char * level, va_list args,
+                                uint8_t spaces) {
   if (priority < myprio)
     return;
 
   if (getenv("NO_COLOR") || (stream != stdout && stream != stderr))
-    fprintf(stream, "[%s] ", level);
+    fprintf(stream, "[%s]%*s", level, spaces, "");
   else
-    fprintf(stream, "\x1b[90m[%s%s\x1b[90m]\x1b[0m ", ansi, level);
+    fprintf(stream, "\x1b[90m[%s%s\x1b[90m]\x1b[0m%*s", ansi, level, spaces,
+            "");
 
   vfprintf(stream, format, args);
   fputc('\n', stream);
@@ -86,25 +94,25 @@ CLOG__DEF void clog__baselogger(FILE * stream, uint8_t priority, uint8_t myprio,
 CLOG__DEF void clog_debug(FILE * stream, uint8_t priority, const char * format,
                           va_list args) {
   clog__baselogger(stream, priority, CLOG_PRIORITY_DEBUG, format, "\x1b[32m",
-                   "debug", args);
+                   "debug", args, 1);
 }
 
 CLOG__DEF void clog_info(FILE * stream, uint8_t priority, const char * format,
                          va_list args) {
   clog__baselogger(stream, priority, CLOG_PRIORITY_INFO, format, "\x1b[34m",
-                   "info ", args);
+                   "info", args, 2);
 }
 
 CLOG__DEF void clog_warn(FILE * stream, uint8_t priority, const char * format,
                          va_list args) {
   clog__baselogger(stream, priority, CLOG_PRIORITY_WARN, format, "\x1b[33m",
-                   "warn ", args);
+                   "warn", args, 2);
 }
 
 CLOG__DEF void clog_error(FILE * stream, uint8_t priority, const char * format,
                           va_list args) {
   clog__baselogger(stream, priority, CLOG_PRIORITY_ERROR, format, "\x1b[31m",
-                   "error", args);
+                   "error", args, 1);
 }
 
 #endif
