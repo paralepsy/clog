@@ -2,27 +2,8 @@
   #define CLOG_PATH "clog.h"
 #endif
 
-#include <inttypes.h>
 #include <string.h>
 #include CLOG_PATH
-
-int t_stream(void);
-int t_prio(void);
-int t_null(void);
-int t_all(void);
-
-int main(void) {
-  int err = t_prio() + t_stream() + t_null() + t_all();
-
-  if (err) {
-    clogp(clog_error, CLOG_PRIORITY_ERROR, "FAILURE: %d conditions triggered",
-          err);
-    return 1;
-  }
-
-  clogp(clog_info, CLOG_PRIORITY_INFO, "SUCCESS: All tests passed");
-  return 0;
-}
 
 int t_prio(void) {
   clogp(clog_debug, CLOG_PRIORITY_ERROR, "FAIL: Should not be visible");
@@ -49,9 +30,8 @@ int t_stream(void) {
 
   while (fgets(buf, sizeof(buf), f)) {
     lines++;
-    if (strchr(buf, '\x1b') != NULL) {
+    if (strchr(buf, '\x1b') != NULL)
       has_ansi = 1;
-    }
   }
   fclose(f);
   remove("t.txt");
@@ -82,5 +62,18 @@ int t_all(void) {
   clogp(clog_warn, CLOG_PRIORITY_WARN, "fmt: %s %d", "warn", 999);
   clogp(clog_error, CLOG_PRIORITY_ERROR, "fmt: %s %d", "error", 404);
   clog(clog_info, "default prio");
+  return 0;
+}
+
+int main(void) {
+  int err = t_prio() + t_stream() + t_null() + t_all();
+
+  if (err) {
+    clogp(clog_error, CLOG_PRIORITY_ERROR, "FAILURE: %d conditions triggered",
+          err);
+    return 1;
+  }
+
+  clogp(clog_info, CLOG_PRIORITY_INFO, "SUCCESS: All tests passed");
   return 0;
 }

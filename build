@@ -1,45 +1,38 @@
-#!/bin/bash
-shopt -s globstar nullglob
+#!/bin/sh
+set -e
 
-: "${CC=clang}"
-: "${CFLAGS=-std=c99 -Wall -Wextra -Wpedantic -Wno-gnu-zero-variadic-macro-arguments}"
-: "${FC=clang-format}"
-: "${FFLAGS=-i}"
-: "${TARGET=test}"
-: "${PREFIX=/usr/local/bin}"
+[ -n "${DEBUG+x}" ] && CFLAGS="${CFLAGS:-} -fsanitize=address,undefined -g -DAWSM_DEBUG"
+[ -n "${SMALL+x}" ] && CFLAGS="${CFLAGS:-} -Os -s -Wl,--gc-sections"
+[ -z "${NOVID-}"  ] && CFLAGS="${CFLAGS:-} -DAWSM_VID"
+[ -n "${VFAST+x}" ] && CFLAGS="${CFLAGS:-} -O3"
+
+: "${CC:=clang}"
+CFLAGS="${CFLAGS:-} -std=c99 -Wall -Wextra -Wpedantic -Wno-gnu-zero-variadic-macro-arguments"
+: "${FC:=clang-format}"
+: "${FFLAGS:=-i}"
+: "${TARGET:=test}"
+: "${PREFIX:=/usr/local/bin}"
 
 for arg in "$@"; do
   case "${arg}" in
     clean|c)
       rm -f compile_flags.txt "${TARGET}"
-    ;;
-    install|i)
-      mkdir -p "${PREFIX}"
-      cp "${TARGET}" "${PREFIX}"
-      chmod 755 "${PREFIX}/${TARGET}"
-    ;;
-    install_link|l)
-      mkdir -p "${PREFIX}"
-      ln -sf "${PWD}/${TARGET}" "${PREFIX}/${TARGET}"
-    ;;
-    uninstall|u)
-      rm -f "${PREFIX}/${TARGET}"
-    ;;
+      ;;
     genflags|g)
-      if [ ! -f compile_flags.txt ]; then
-        for flag in ${CFLAGS}; do
-          echo "${flag}" >> compile_flags.txt
-        done
-      fi
-    ;;
+      rm -f compile_flags.txt
+      for flag in ${CFLAGS}; do
+        printf '%s\n' "${flag}" >> compile_flags.txt
+      done
+      ;;
     format|f)
-      ${FC} ${FFLAGS} **/*.c **/*.h
-    ;;
+      find . -type f \( -name '*.c' -o -name '*.h' \) -exec ${FC} ${FFLAGS} {} +
+      ;;
     build|b)
-      ${CC} ${CFLAGS} **/*.c -o "${TARGET}"
-    ;;
+      $CC $(find . -type f -name '*.c') $CFLAGS -o "$TARGET"
+      ;;
     *)
-      :
-    ;;
+      printf 'unknown command: %s\n' "${arg}" >&2
+      exit 1
+      ;;
   esac
 done
